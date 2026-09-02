@@ -27,9 +27,13 @@ namespace EcomTemplate.WebAPI.Controllers
                 var result = await _checkoutService.PreviewCheckoutAsync(request, customerId);
                 return Ok(result);
             }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
             catch
             {
-                return BadRequest(new { error = "Unable to preview" });
+                return BadRequest(new { error = "Unable to preview checkout right now." });
             }
         }
 
@@ -48,10 +52,13 @@ namespace EcomTemplate.WebAPI.Controllers
             var orderId = await _checkoutService.ConfirmCheckoutAsync(request, customerId);
             return Ok(new { orderId });
             }
-            catch 
+            catch (InvalidOperationException ex)
             {
-                
-                return BadRequest(new { error = "Invalid checkout request" });
+                return BadRequest(new { error = ex.Message });
+            }
+            catch
+            {
+                return BadRequest(new { error = "Invalid checkout request." });
             }
            
         }

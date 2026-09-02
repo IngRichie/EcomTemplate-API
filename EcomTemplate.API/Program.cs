@@ -28,6 +28,7 @@ using EcomTemplate.Application.Interfaces.Admin.AdminDashboardTables;
 using EcomTemplate.Infrastructure.Repositories.Admin.AdminDashboardTables;
 using GrocerySupermarket.Domain.Interfaces;
 using GrocerySupermarket.Infrastructure.Repositories;
+using Microsoft.AspNetCore.DataProtection;
 
 // =============================================================
 // LOAD ENV
@@ -52,6 +53,15 @@ Log.Logger = new LoggerConfiguration()
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
+
+var dataProtectionKeysPath = Path.Combine(
+    builder.Environment.ContentRootPath,
+    "App_Data",
+    "DataProtection-Keys");
+Directory.CreateDirectory(dataProtectionKeysPath);
+builder.Services
+    .AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath));
 
 // =============================================================
 // DATABASE
@@ -266,7 +276,13 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:3001")
+        policy.WithOrigins(
+                "http://localhost:3000",
+                "http://localhost:3001",
+                "http://localhost:3002",
+                "http://127.0.0.1:3000",
+                "http://127.0.0.1:3001",
+                "http://127.0.0.1:3002")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });

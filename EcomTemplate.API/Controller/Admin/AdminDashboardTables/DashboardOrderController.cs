@@ -18,8 +18,8 @@ public class DashboardOrders : ControllerBase
         _dashboardOrderRespo = dashboardOrderRepository;
     }
 
-    [HttpGet("/orders")]
-    public async Task<IActionResult> GetAllOrders([FromQuery]int pageSize =20, [FromQuery] int pageNumber =2)
+    [HttpGet("orders")]
+    public async Task<IActionResult> GetAllOrders([FromQuery]int pageSize =20, [FromQuery] int pageNumber =1)
     {
         var orders = await _dashboardOrderRespo.GetAllOrders(pageSize, pageNumber);
         if (orders == null)
@@ -43,7 +43,7 @@ public class DashboardOrders : ControllerBase
         );
     }
 
-    [HttpGet("/orders-details")]
+    [HttpGet("orders-details")]
     public async Task<IActionResult> OrderDetails([FromQuery]Guid orderId)
     {
         var orderDetails = await _dashboardOrderRespo.GetOrderDetails(orderId);

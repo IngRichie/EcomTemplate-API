@@ -102,7 +102,6 @@ public class CustomerCheckoutService : ICustomerCheckoutService
 
         await _orderRepository.AddOrderAsync(order);
 
-        cart.IsCheckedOut = true;
         await _dbContext.SaveChangesAsync();
 
         return order.OrderId;

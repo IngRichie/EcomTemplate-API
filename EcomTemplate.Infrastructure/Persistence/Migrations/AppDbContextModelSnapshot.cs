@@ -139,7 +139,7 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
 
                     b.HasKey("CartId");
 
-                    b.HasIndex("CustomerProfileId");
+                    b.HasIndex("CustomerProfileId", "IsCheckedOut");
 
                     b.ToTable("carts");
                 });
@@ -435,6 +435,11 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
                     b.Property<Guid?>("CustomerProfileId")
                         .HasColumnType("uuid");
 
@@ -446,6 +451,10 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("GuestUserId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("PaymentReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -461,9 +470,14 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("numeric(10,2)");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("OrderId");
 
                     b.HasIndex("CustomerProfileId");
+
+                    b.HasIndex("PaymentReference");
 
                     b.ToTable("orders");
                 });
@@ -516,14 +530,30 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("LineTotal")
+                        .HasColumnType("numeric(10,2)");
+
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ProductNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<Guid>("ProductVariantId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
+
+                    b.Property<string>("SkuSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<decimal>("UnitPrice")
                         .HasColumnType("numeric(10,2)");
@@ -533,6 +563,8 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
                     b.HasIndex("OrderId");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("ProductVariantId");
 
                     b.ToTable("order_items");
                 });
@@ -546,25 +578,59 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric(10,2)");
 
+                    b.Property<string>("Channel")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("InventoryFinalized")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Provider")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("ProviderReference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ProviderTransactionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("PaymentId");
 
                     b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.HasIndex("ProviderReference")
                         .IsUnique();
 
                     b.ToTable("payments");
@@ -676,6 +742,9 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
                     b.HasKey("ProductVariantId");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("Sku")
+                        .IsUnique();
 
                     b.ToTable("product_variants");
                 });
@@ -844,7 +913,7 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("EcomTemplate.Domain.Entities.CartItem", b =>
                 {
-                    b.HasOne("EcomTemplate.Domain.Entities.Cart", null)
+                    b.HasOne("EcomTemplate.Domain.Entities.Cart", "Cart")
                         .WithMany("CartItems")
                         .HasForeignKey("CartId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -861,6 +930,8 @@ namespace EcomTemplate.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ProductVariantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Cart");
 
                     b.Navigation("Product");
 

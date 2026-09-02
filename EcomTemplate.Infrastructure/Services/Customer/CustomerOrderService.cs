@@ -30,37 +30,7 @@ public class CustomerOrderService : IOrderService
 
     public async Task<Guid> CreateOrderFromCheckoutAsync(CheckoutRequestDTO request, Guid customerId)
     {
-       
-
-        var summary = await _checkoutService.PreviewCheckoutAsync(request, customerId);
-
-        var cart = await _cartRepo.GetCartByCustomer(customerId)
-                   ?? throw new InvalidOperationException("Customer cart not found.");
-
-        var order = new Order
-        {
-            CustomerProfileId =  customerId,
-            TotalAmount = summary.Total,
-            Status = "pending",
-            CreatedAt = DateTime.UtcNow
-        };
-
-        foreach (var item in cart.CartItems)
-        {
-            order.Items.Add(new OrderItem
-            {
-                ProductId = item.ProductId,
-                Quantity = item.Quantity,
-                UnitPrice = item.ProductVariant.Price
-            });
-        }
-
-        await _orderRepo.AddOrderAsync(order);
-
-        cart.IsCheckedOut = true;
-        await _db.SaveChangesAsync();
-
-        return order.OrderId;
+        return await _checkoutService.ConfirmCheckoutAsync(request, customerId);
     }
 
     public async Task<OrderDTO?> GetOrderByIdAsync(Guid orderId)

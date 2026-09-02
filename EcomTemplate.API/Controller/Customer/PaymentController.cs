@@ -45,16 +45,43 @@ public async Task<IActionResult> CreatePayment([FromBody] PaymentDTO dto)
 }
 
 [HttpPost("initialize")]
+[HttpPost("paystack/initialize")]
 public async Task<IActionResult> InitializePayment([FromBody] InitializePaymentDTO dto)
 {
-    var customerId = UserHelper.GetUserId(User);
-    var result = await _paymentService.InitializeAsync(dto, customerId);
+    try
+    {
+        var customerId = UserHelper.GetUserId(User);
+        var result = await _paymentService.InitializeAsync(dto, customerId);
 
-    return Ok(result);
+        return Ok(result);
+    }
+    catch (UnauthorizedAccessException ex)
+    {
+        return Forbid(ex.Message);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return BadRequest(new { error = ex.Message });
+    }
+    catch (HttpRequestException)
+    {
+        return StatusCode(503, new
+        {
+            error = "Payment provider is not reachable right now. Check internet access to Paystack and try again."
+        });
+    }
+    catch (TaskCanceledException)
+    {
+        return StatusCode(504, new
+        {
+            error = "Payment provider took too long to respond. Please try again."
+        });
+    }
 }
 
 [AllowAnonymous]
 [HttpGet("verify/{reference}")]
+[HttpGet("paystack/verify/{reference}")]
 public async Task<IActionResult> VerifyPayment(string reference)
 {
     var result = await _paymentService.VerifyAsync(reference);

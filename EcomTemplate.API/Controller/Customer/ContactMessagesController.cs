@@ -1,6 +1,7 @@
 using GrocerySupermarket.Application.DTOs.ContactMessage;
 using GrocerySupermarket.Domain.Entities;
 using GrocerySupermarket.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GrocerySupermarket.API.Controllers;
@@ -21,6 +22,7 @@ public class ContactMessagesController : ControllerBase
     // CREATE CONTACT MESSAGE
     // =====================================
 
+    [AllowAnonymous]
     [HttpPost]
     public async Task<IActionResult> Create(
         CreateContactMessageDTO dto)
@@ -56,6 +58,7 @@ public class ContactMessagesController : ControllerBase
     // GET ALL CONTACT MESSAGES
     // =====================================
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ContactMessageDTO>>> GetAll()
     {
@@ -87,6 +90,7 @@ public class ContactMessagesController : ControllerBase
     // DELETE CONTACT MESSAGE
     // =====================================
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {

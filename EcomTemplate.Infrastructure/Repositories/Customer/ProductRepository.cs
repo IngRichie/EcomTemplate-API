@@ -201,7 +201,8 @@ public async Task<List<Product>> GetMostPopularProductsAsync(int limit)
         .Where(p => productIds.Contains(p.ProductId))
         .Include(p => p.Images)
         .Include(p => p.Category)
-     
+        .Include(p => p.ProductVariants)
+            .ThenInclude(v => v.Attributes)
         .Include(p => p.Reviews)
         .ToListAsync();
 }

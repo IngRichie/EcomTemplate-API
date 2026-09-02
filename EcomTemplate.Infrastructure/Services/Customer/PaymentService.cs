@@ -65,10 +65,11 @@ public class PaymentService : IPaymentService
 
     public async Task<InitializePaymentResponseDTO> InitializeAsync(InitializePaymentDTO dto, Guid customerId)
     {
-        if (string.IsNullOrWhiteSpace(dto.Email))
-            throw new InvalidOperationException("Customer email is required.");
-
-        var order = await _orderRepo.GetByIdAsync(dto.OrderId)
+        var order = await _dbContext.Orders
+            .Include(o => o.Items)
+            .Include(o => o.Payment)
+            .Include(o => o.CustomerProfile)
+            .FirstOrDefaultAsync(o => o.OrderId == dto.OrderId)
             ?? throw new InvalidOperationException("Order not found");
 
         if (order.CustomerProfileId != customerId)
@@ -80,9 +81,18 @@ public class PaymentService : IPaymentService
         if (string.Equals(order.Status, "Paid", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Order is already paid.");
 
+        var email = dto.Email ?? order.CustomerProfile?.Email;
+        if (string.IsNullOrWhiteSpace(email))
+            throw new InvalidOperationException("Customer email is required.");
+
         var secretKey = GetSecretKey();
         var reference = GenerateReference(order.OrderId);
-        var callbackUrl = string.IsNullOrWhiteSpace(_options.CallbackUrl) ? null : _options.CallbackUrl;
+        var callbackUrl =
+            !string.IsNullOrWhiteSpace(dto.CallbackUrl)
+                ? dto.CallbackUrl
+                : string.IsNullOrWhiteSpace(_options.CallbackUrl)
+                    ? null
+                    : _options.CallbackUrl;
 
         var payment = await _paymentRepo.GetByOrderIdAsync(order.OrderId);
         if (payment == null)
@@ -113,15 +123,20 @@ public class PaymentService : IPaymentService
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
         request.Content = JsonContent.Create(new
         {
-            email = dto.Email,
+            email,
             amount = ToSubunit(order.TotalAmount),
             currency = payment.Currency,
             reference,
             callback_url = callbackUrl,
+            channels = new[] { "mobile_money", "bank_transfer", "bank", "card" },
             metadata = new
             {
                 orderId = order.OrderId,
-                customerId
+                paymentId = payment.PaymentId,
+                customerId,
+                customerName = $"{order.CustomerProfile?.FirstName} {order.CustomerProfile?.LastName}".Trim(),
+                phone = order.CustomerProfile?.Phone,
+                source = "EcomTemplate Online Store"
             }
         });
 
@@ -137,11 +152,17 @@ public class PaymentService : IPaymentService
         if (!initResponse.Status || initResponse.Data == null)
             throw new InvalidOperationException(initResponse.Message ?? "Paystack initialization failed.");
 
+        if (!string.Equals(initResponse.Data.Reference, reference, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Paystack returned a different transaction reference than the one requested.");
+
         return new InitializePaymentResponseDTO
         {
+            OrderId = order.OrderId,
             AuthorizationUrl = initResponse.Data.AuthorizationUrl,
             AccessCode = initResponse.Data.AccessCode,
-            Reference = initResponse.Data.Reference
+            Reference = initResponse.Data.Reference,
+            Amount = order.TotalAmount,
+            Currency = payment.Currency
         };
     }
 
@@ -252,6 +273,13 @@ public class PaymentService : IPaymentService
         order.Status = "Paid";
         order.PaymentReference = payment.ProviderReference;
         order.UpdatedAt = DateTime.UtcNow;
+
+        var activeCart = await _dbContext.Carts
+            .FirstOrDefaultAsync(c => c.CustomerProfileId == order.CustomerProfileId && !c.IsCheckedOut);
+        if (activeCart != null)
+        {
+            activeCart.IsCheckedOut = true;
+        }
 
         if (!payment.InventoryFinalized)
         {
