@@ -43,6 +43,64 @@ public class AuthController : ControllerBase
         }
     }
 
+    [HttpPost("request-email-verification")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RequestEmailVerification([FromBody] EmailRequestDto dto)
+    {
+        await _service.RequestEmailVerification(dto.Email);
+        return Ok(new
+        {
+            message = "If that email exists and is not verified, a verification link has been sent."
+        });
+    }
+
+    [HttpPost("verify-email")]
+    [AllowAnonymous]
+    public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailDto dto)
+    {
+        try
+        {
+            await _service.VerifyEmail(dto.Token);
+            return Ok(new
+            {
+                message = "Email verified successfully. You can now log in."
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ForgotPassword([FromBody] EmailRequestDto dto)
+    {
+        await _service.ForgotPassword(dto.Email);
+        return Ok(new
+        {
+            message = "If that email exists, a password reset link has been sent."
+        });
+    }
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
+    {
+        try
+        {
+            await _service.ResetPassword(dto.Token, dto.NewPassword);
+            return Ok(new
+            {
+                message = "Password reset successfully. You can now log in."
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [HttpPost("refresh")]
     [AllowAnonymous]
     public async Task<IActionResult> Refresh([FromQuery] string refreshToken)

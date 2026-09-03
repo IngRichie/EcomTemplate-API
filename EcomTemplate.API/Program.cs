@@ -114,6 +114,7 @@ builder.Services.AddScoped<IBannerRepository, BannerRepository>();
 
 // ===== AUTH (CUSTOMER) =====
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<CustomerProfileService>();
 builder.Services.AddScoped<ICustomerProfileRepository, CustomerProfileRepository>();
@@ -148,6 +149,15 @@ builder.Services.AddAutoMapper(typeof(AutoMapperProfile).Assembly);
 builder.Services.Configure<CheckoutDefaultsOptions>(
     builder.Configuration.GetSection("CheckoutSettings")
 );
+builder.Services.Configure<EmailOptions>(options =>
+{
+    builder.Configuration.GetSection("Email").Bind(options);
+    options.SmtpHost = Environment.GetEnvironmentVariable("SMTP_HOST") ?? options.SmtpHost;
+    options.SmtpUsername = Environment.GetEnvironmentVariable("SMTP_USERNAME") ?? options.SmtpUsername;
+    options.SmtpPassword = Environment.GetEnvironmentVariable("SMTP_PASSWORD") ?? options.SmtpPassword;
+    options.FromEmail = Environment.GetEnvironmentVariable("EMAIL_FROM") ?? options.FromEmail;
+    options.FrontendBaseUrl = Environment.GetEnvironmentVariable("FRONTEND_BASE_URL") ?? options.FrontendBaseUrl;
+});
 builder.Services.Configure<PaystackOptions>(options =>
 {
     builder.Configuration.GetSection("Paystack").Bind(options);
@@ -292,6 +302,9 @@ builder.Services.AddCors(options =>
 // BUILD APP
 // =============================================================
 var app = builder.Build();
+var webRootPath = app.Environment.WebRootPath
+    ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(Path.Combine(webRootPath, "uploads"));
 
 // =============================================================
 // MIDDLEWARE
@@ -314,6 +327,8 @@ else
 }
 
 app.UseCors("AllowFrontend");
+
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();

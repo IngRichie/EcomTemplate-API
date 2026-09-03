@@ -17,6 +17,13 @@ public class CustomerAuth
     [Required]
     public string PasswordHash { get; set; } = string.Empty;
 
+    public string? EmailVerificationToken { get; set; }
+    public DateTime? EmailVerificationTokenExpiresAt { get; set; }
+    public DateTime? EmailVerifiedAt { get; set; }
+
+    public string? PasswordResetToken { get; set; }
+    public DateTime? PasswordResetTokenExpiresAt { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     [ForeignKey(nameof(CustomerProfileId))]

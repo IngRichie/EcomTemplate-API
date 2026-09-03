@@ -9,7 +9,7 @@ namespace EcomTemplate.API.Controllers;
 
 [ApiController]
 [Route("api/admin/products/add-new-products")]
-[Authorize(Roles = "Admin")] 
+[Authorize(Roles = "Admin,SuperAdmin,Manager,Support")] 
 public class NewProductsController : ControllerBase
 {
     private readonly IAddProducts _repo;
@@ -31,6 +31,57 @@ public async Task<IActionResult> AddNewProducts([FromBody] List<ProductDTO> prod
     var response = _mapper.Map<List<ProductDTO>>(result);
 
     return Ok(response);
+}
+
+[HttpPost("images")]
+[RequestSizeLimit(10_000_000)]
+public async Task<IActionResult> UploadProductImage(IFormFile file)
+{
+    if (file == null || file.Length == 0)
+    {
+        return BadRequest(new { message = "Please select an image file." });
+    }
+
+    if (!file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+    {
+        return BadRequest(new { message = "Only image files are allowed." });
+    }
+
+    var extension = Path.GetExtension(file.FileName);
+    var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".webp",
+        ".gif"
+    };
+
+    if (string.IsNullOrWhiteSpace(extension) || !allowedExtensions.Contains(extension))
+    {
+        return BadRequest(new { message = "Unsupported image format." });
+    }
+
+    var webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+    var uploadDirectory = Path.Combine(webRoot, "uploads", "products");
+    Directory.CreateDirectory(uploadDirectory);
+
+    var fileName = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+    var filePath = Path.Combine(uploadDirectory, fileName);
+
+    await using (var stream = System.IO.File.Create(filePath))
+    {
+        await file.CopyToAsync(stream);
+    }
+
+    var fileUrl = $"{Request.Scheme}://{Request.Host}/uploads/products/{fileName}";
+
+    return Ok(new
+    {
+        fileUrl,
+        thumbnailUrl = fileUrl,
+        previewImageUrl = fileUrl
+    });
 }
     
 [HttpDelete("{productId:guid}")]

@@ -7,7 +7,7 @@ namespace EcomTemplate.API.Controllers;
 
 [ApiController]
 [Route("api/admin/store-settings")]
-[Authorize(Roles ="Admin")]
+[Authorize(Roles = "Admin,SuperAdmin,Manager,Support")]
 public class StoreSettingsController : ControllerBase
 {
     private readonly IStoreSettings _repo;

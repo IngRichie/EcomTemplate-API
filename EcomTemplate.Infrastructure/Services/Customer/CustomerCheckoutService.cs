@@ -1,6 +1,7 @@
 using EcomTemplate.Application.DTOs;
 using EcomTemplate.Application.Interfaces;
 using EcomTemplate.Domain.Entities;
+using EcomTemplate.Domain.Entities.Admin;
 using EcomTemplate.Infrastructure.Data;
 using EcomTemplate.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
@@ -42,13 +43,18 @@ public class CustomerCheckoutService : ICustomerCheckoutService
 
         decimal discountAmount = 0;
 
-      
+        var settings = await GetStoreSettingsAsync();
+        var taxPercentage = settings?.TaxPercentage ?? _settings.TaxPercentage;
+        var deliveryFeeSetting = settings?.DeliveryFee ?? _settings.DeliveryFee;
+        var currency = string.IsNullOrWhiteSpace(settings?.Currency)
+            ? "GHS"
+            : settings.Currency;
+
         discountAmount = subTotal * (_settings.ReferralDiscountPercentage / 100);
-      
 
         var taxableAmount = subTotal - discountAmount;
-        var taxAmount = taxableAmount * (_settings.TaxPercentage / 100);
-        var deliveryFee = request.UseDelivery ? _settings.DeliveryFee : 0;
+        var taxAmount = taxableAmount * (taxPercentage / 100);
+        var deliveryFee = request.UseDelivery ? deliveryFeeSetting : 0;
 
         return new CheckoutSummaryDTO
         {
@@ -56,7 +62,8 @@ public class CustomerCheckoutService : ICustomerCheckoutService
             Discount = discountAmount,
             Tax = taxAmount,
             DeliveryFee = deliveryFee,
-            Total = taxableAmount + taxAmount + deliveryFee
+            Total = taxableAmount + taxAmount + deliveryFee,
+            Currency = currency
         };
     }
 
@@ -82,7 +89,7 @@ public class CustomerCheckoutService : ICustomerCheckoutService
             DeliveryFee = summary.DeliveryFee,
             TotalAmount = summary.Total,
             Status = "PendingPayment",
-            Currency = "GHS",
+            Currency = summary.Currency,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -105,5 +112,13 @@ public class CustomerCheckoutService : ICustomerCheckoutService
         await _dbContext.SaveChangesAsync();
 
         return order.OrderId;
+    }
+
+    private Task<StoreSettings?> GetStoreSettingsAsync()
+    {
+        return _dbContext.StoreSettings
+            .AsNoTracking()
+            .OrderByDescending(settings => settings.UpdatedAt)
+            .FirstOrDefaultAsync();
     }
 }

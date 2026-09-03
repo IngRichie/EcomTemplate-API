@@ -7,7 +7,7 @@ namespace EcomTemplate.API.Controller.Admin.AdminDashboardTables;
 
    [ApiController]
 [Route("api/admin/dashboard")]
-[Authorize(Roles ="Admin")]
+[Authorize(Roles = "Admin,SuperAdmin,Manager,Support")]
 public class DashboardCustomersController : ControllerBase
 {
     private readonly IDashboardCustomerRepository _repo;

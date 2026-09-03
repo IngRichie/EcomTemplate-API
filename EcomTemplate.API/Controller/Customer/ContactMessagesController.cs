@@ -58,7 +58,7 @@ public class ContactMessagesController : ControllerBase
     // GET ALL CONTACT MESSAGES
     // =====================================
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,SuperAdmin,Manager,Support")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ContactMessageDTO>>> GetAll()
     {
@@ -90,7 +90,7 @@ public class ContactMessagesController : ControllerBase
     // DELETE CONTACT MESSAGE
     // =====================================
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,SuperAdmin,Manager,Support")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {

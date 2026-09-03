@@ -7,5 +7,5 @@ public class CheckoutSummaryDTO
     public decimal DeliveryFee { get; set; }
     public decimal Total { get; set; }
 
-    public string Currency { get; set; } = "GH₵";
+    public string Currency { get; set; } = "GHS";
 }

@@ -8,7 +8,7 @@ namespace EcomTemplate.API.Controller.Admin.AdminDashboardTables;
 
 [ApiController]
 [Route("api/admin/dashboard-order")]
-[Authorize(Roles ="Admin")]
+[Authorize(Roles = "Admin,SuperAdmin,Manager,Support")]
 public class DashboardOrders : ControllerBase
 {
     private readonly IDashboardOrderRepository _dashboardOrderRespo;
@@ -21,7 +21,7 @@ public class DashboardOrders : ControllerBase
     [HttpGet("orders")]
     public async Task<IActionResult> GetAllOrders([FromQuery]int pageSize =20, [FromQuery] int pageNumber =1)
     {
-        var orders = await _dashboardOrderRespo.GetAllOrders(pageSize, pageNumber);
+        var orders = await _dashboardOrderRespo.GetAllOrders(pageNumber, pageSize);
         if (orders == null)
         {
           return  NotFound(

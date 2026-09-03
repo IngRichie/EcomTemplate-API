@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EcomTemplate.WebAPI.Controller.Admin;
 
 [ApiController]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,SuperAdmin,Manager,Support")]
 [Route("api/admin/banners")]
 public class AdminBannersController : ControllerBase
 {

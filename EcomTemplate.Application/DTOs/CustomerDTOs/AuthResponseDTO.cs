@@ -7,5 +7,9 @@ public class AuthResponseDto
 
     public int ExpiresIn { get; set; } // seconds
 
+    public string? Message { get; set; }
+    public bool RequiresEmailVerification { get; set; }
+    public string? VerificationLink { get; set; }
+
     public CustomerDTO Customer { get; set; } = null!;
 }

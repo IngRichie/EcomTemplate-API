@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,SuperAdmin,Manager,Support")]
 [Route("api/admin/checkout-settings")]
 public class CheckoutSettingsController : ControllerBase
 {
