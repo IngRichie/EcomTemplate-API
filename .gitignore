@@ -19,6 +19,7 @@ appsettings*.json      # optional, if you want to keep secrets out
 wwwroot/lib/
 node_modules/          # if using npm
 logs/
+App_Data/DataProtection-Keys/
 
 ## OS generated files
 .DS_Store

@@ -22,7 +22,7 @@ public class EmailSender : IEmailSender
     {
         if (string.IsNullOrWhiteSpace(_options.SmtpHost))
         {
-            _logger.LogInformation("Email to {Email}: {Subject}. Body: {Body}", to, subject, htmlBody);
+            _logger.LogWarning("SMTP is not configured. Email to {Email} with subject {Subject} was not sent. Configure SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and EMAIL_FROM.", to, subject);
             return;
         }
 

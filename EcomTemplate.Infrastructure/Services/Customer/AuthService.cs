@@ -161,7 +161,7 @@ if (existingProfile != null)
             .Include(x => x.CustomerProfile)
             .FirstOrDefaultAsync(x => x.Token == refreshToken);
 
-        if (token == null || token.IsRevoked || token.ExpiresAt < DateTime.UtcNow)
+        if (token == null || token.CustomerProfile == null || token.IsRevoked || token.ExpiresAt < DateTime.UtcNow)
             throw new Exception("Invalid refresh token.");
 
         token.IsRevoked = true;
@@ -222,7 +222,7 @@ if (existingProfile != null)
         await _emailSender.SendEmailAsync(
             profile.Email,
             "Reset your password",
-            $"<p>Use this link to reset your password:</p><p><a href=\"{resetLink}\">{resetLink}</a></p><p>This link expires in 1 hour.</p>");
+            $"<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#171717\"><h1 style=\"color:#e33b78\">Reset your Luxe password</h1><p>We received a request to reset the password for your Luxe by Kes account.</p><p><a href=\"{resetLink}\" style=\"display:inline-block;background:#e33b78;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none\">Reset my password</a></p><p>This link expires in 1 hour and can only be used once.</p><p>If you did not request a password reset, you can safely ignore this email.</p></div>");
     }
 
     public async Task ResetPassword(string token, string newPassword)
@@ -293,6 +293,6 @@ if (existingProfile != null)
         return _emailSender.SendEmailAsync(
             email,
             "Verify your email",
-            $"<p>Welcome to EcomTemplate.</p><p>Verify your email with this link:</p><p><a href=\"{verificationLink}\">{verificationLink}</a></p><p>This link expires in 24 hours.</p>");
+            $"<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#171717\"><h1 style=\"color:#e33b78\">Welcome to Luxe by Kes</h1><p>Thanks for creating your Luxe account.</p><p>Please verify your email address to activate your account and start shopping dresses, outfits, bags, and accessories.</p><p><a href=\"{verificationLink}\" style=\"display:inline-block;background:#e33b78;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none\">Verify my email</a></p><p>This verification link expires in 24 hours.</p><p>If you did not create this account, you can safely ignore this email.</p></div>");
     }
 }

@@ -153,6 +153,10 @@ builder.Services.Configure<EmailOptions>(options =>
 {
     builder.Configuration.GetSection("Email").Bind(options);
     options.SmtpHost = Environment.GetEnvironmentVariable("SMTP_HOST") ?? options.SmtpHost;
+    if (int.TryParse(Environment.GetEnvironmentVariable("SMTP_PORT"), out var smtpPort))
+    {
+        options.SmtpPort = smtpPort;
+    }
     options.SmtpUsername = Environment.GetEnvironmentVariable("SMTP_USERNAME") ?? options.SmtpUsername;
     options.SmtpPassword = Environment.GetEnvironmentVariable("SMTP_PASSWORD") ?? options.SmtpPassword;
     options.FromEmail = Environment.GetEnvironmentVariable("EMAIL_FROM") ?? options.FromEmail;
